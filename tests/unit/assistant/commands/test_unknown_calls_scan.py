@@ -23,18 +23,11 @@ print(module.CommandParser(sys.argv[2].split(",")).unknown_calls(sys.stdin.read(
 """
 
 
-@pytest.mark.xfail(strict=True, reason="unknown_calls: _CALL_LINE_RE lets a block open at the quotes that close "
-                                       "the one before, so a line with text behind its call is matched together "
-                                       "with the next line: the headless call there is not found, and the "
-                                       "first line is reported with it")
 def test_a_call_line_behind_a_line_that_goes_on_after_its_block_is_found():
     reply = '_remember("""The sauna is at 80 degrees.""") Noted.\n_load_toolkit("""web""")'
     assert CommandParser(list(NAMES)).unknown_calls(reply) == [("_load_toolkit", '_load_toolkit("""web""")')]
 
 
-@pytest.mark.xfail(strict=True, reason="unknown_calls: _CALL_LINE_RE backtracks through every pairing of the "
-                                       "triple quotes behind a line that is no call — the time doubles with each "
-                                       "block (20 such lines: seconds, 40: never), with the GIL held")
 def test_a_reply_of_many_blocks_with_text_behind_each_is_scanned_at_all():
     """Forty saves, each with a word behind it on its line, and one headless call at the end:
     the scan is run in a process of its own, since a regex that does not come back cannot be
